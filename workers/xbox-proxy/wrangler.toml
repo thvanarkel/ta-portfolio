@@ -7,7 +7,7 @@ compatibility_date = "2024-01-01"
 # then paste the returned id below.
 [[kv_namespaces]]
 binding = "XBOX_CACHE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "0e3701ef73914e6cb51136edbdb92918"
 
 # Daily health check at 08:00 UTC; alerts ALERT_URL if xbl.io fails.
 [triggers]
