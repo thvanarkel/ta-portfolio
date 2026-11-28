@@ -1,3 +1,19 @@
 name = "xbox-proxy"
 main = "index.js"
 compatibility_date = "2024-01-01"
+
+# Last successfully fetched game, served when xbl.io fails.
+# Create with: npx wrangler kv namespace create XBOX_CACHE
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "XBOX_CACHE"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Daily health check at 08:00 UTC; alerts ALERT_URL if xbl.io fails.
+[triggers]
+crons = ["0 8 * * *"]
+
+# Secrets (set with `npx wrangler secret put <NAME>`):
+#   XBOX_API_KEY  - xbl.io API key
+#   ALERT_URL     - URL that receives a POST when the check fails,
+#                   e.g. https://ntfy.sh/<your-private-topic>
