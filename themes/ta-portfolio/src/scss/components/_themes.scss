@@ -1,0 +1,462 @@
+// _themes.scss
+// Styles for the themes taxonomy: list page, single page, and badges.
+
+// ── Shared circle base ───────────────────────────────────────────────────────
+%theme-circle-base {
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        var(--gradient-from, #0075ff),
+        var(--gradient-to, #00c2ff)
+    );
+    display: block;
+    flex-shrink: 0;
+}
+
+// ── Themes list page ─────────────────────────────────────────────────────────
+
+.themes-list {
+    padding-top: 60px;
+    row-gap: 25px !important;
+    //overflow-x: clip; // clip circles that extend beyond nav right edge
+}
+
+// Left edge of column $start-main within a full-width grid container.
+// Formula: (N-1) columns * column_width + (N-1) gaps
+//   column_width = (100% - (num_cols - 1) * gap) / num_cols
+$_circle-x: calc(
+    #{$start-main - 1} * (100% - #{($num-columns - 1) * $grid-column-gap}) /
+        #{$num-columns} + #{($start-main - 1) * $grid-column-gap}
+);
+
+$circle-size: 300px;
+$circle-size-mobile: 0.75 * $circle-size;
+
+.theme-card {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / #{$num-columns + 1};
+    align-items: center;
+    min-height: 320px;
+    position: relative;
+
+    @include breakpoint($xs) {
+        min-height: auto;
+        row-gap: 24px;
+        padding-top: 80px;
+    }
+}
+
+.theme-meta {
+    grid-column: #{$start-main} / #{$end-main};
+    position: relative;
+    z-index: 1; // paint above the gradient bubble
+
+    // Gradient bubble behind the text.
+    //  · Mobile (default): half-shown past the right edge of the screen.
+    //  · Desktop (≥768): original position — left here, flipped to the right by
+    //    the alternating .theme-card--right variant.
+    // --rand-y nudges each card vertically so they aren't all identical;
+    // --parallax-y is updated on scroll (taxonomy.html) for a gentle parallax.
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -5;
+        border-radius: 50%;
+        background: linear-gradient(
+            135deg,
+            var(--gradient-from, #0075ff),
+            var(--gradient-to, #00c2ff)
+        );
+        pointer-events: none;
+        will-change: transform;
+        transform: translateY(var(--parallax-y, 0px));
+
+        // Mobile default: half-shown on the right edge.
+        width: $circle-size-mobile;
+        height: $circle-size-mobile;
+        left: auto;
+        right: -1 * (15px + $circle-size-mobile * 0.5);
+        top: calc(50% - #{$circle-size-mobile * 0.5} + var(--rand-y, 0px));
+
+        // Desktop: original size and left-hand position.
+        @include breakpoint($sm) {
+            width: $circle-size;
+            height: $circle-size;
+            right: auto;
+            left: -0.5 * $circle-size + 10px;
+            top: calc(#{-0.5 * $circle-size + 50px} + var(--rand-y, 0px));
+        }
+    }
+
+    h2 {
+        font-size: clamp(2rem, 7vw, 3.5rem);
+        line-height: 1.05;
+        font-weight: 400;
+        margin-bottom: 16px;
+        text-transform: none;
+    }
+
+    p {
+        font-size: $body-large;
+        margin-bottom: 24px;
+        max-width: 50ch;
+        grid-column: unset;
+    }
+
+    @include breakpoint($xs) {
+        grid-column: 1 / -1;
+    }
+}
+
+// Alternating variant — on desktop the bubble flips to the right and the text
+// right-aligns. On mobile every card keeps the same right-side bubble.
+.theme-card--right {
+    grid-column: 2 / #{$num-columns};
+    .theme-meta {
+        &::before {
+            @include breakpoint($sm) {
+                left: auto;
+                right: -0.5 * $circle-size;
+            }
+        }
+        @include breakpoint($sm) {
+            text-align: right;
+            p {
+                margin-left: auto;
+            }
+        }
+    }
+}
+
+// ── Theme single page ────────────────────────────────────────────────────────
+
+.theme-single {
+    h1 {
+        margin-top: 290px;
+
+        @include breakpoint($xs) {
+            margin-top: 120px;
+        }
+    }
+
+    h2 {
+        grid-column: #{$start-main} / #{$end-main};
+        margin-top: 60px;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .projects-overview {
+        grid-column: #{$start-main} / #{$end-main + 2};
+    }
+
+    .publications-tiles {
+        grid-column: #{$start-main} / #{$end-main + 2};
+        display: grid !important;
+    }
+}
+
+.main-project {
+    .publications-tiles {
+        display: grid;
+        grid-column: #{$start-main} / #{$end-main + 2};
+    }
+}
+
+.theme-hero {
+    grid-column: 1 / -1;
+    height: 0;
+    overflow: visible;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+    // will-change: transform intentionally omitted — set via JS only during active scroll
+    // to prevent Safari from creating a persistent GPU layer that bleeds through navigation
+    pointer-events: none;
+}
+
+.theme-hero__circle {
+    @extend %theme-circle-base;
+    width: 520px;
+    height: 520px;
+    margin-top: -350px;
+    flex-shrink: 0;
+
+    @include breakpoint($md) {
+        width: 600px;
+        height: 600px;
+        margin-top: -350px;
+    }
+
+    @include breakpoint($xs) {
+        width: 200px;
+        height: 200px;
+        margin-top: -100px;
+    }
+}
+
+.theme-description {
+    grid-column: #{$start-main} / #{$end-text};
+    font-size: $body-large;
+    margin-top: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+// ── Small badge circles ──────────────────────────────────────────────────────
+
+.theme-badges {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 5px;
+    flex-direction: row;
+    z-index: 5;
+}
+
+.theme-circle--small {
+    @extend %theme-circle-base;
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    margin-top: 0;
+    margin-left: 0;
+    will-change: auto;
+    z-index: auto;
+    justify-self: auto;
+}
+
+// ── Publications overview: themes column ─────────────────────────────────────
+
+.publications-overview .publication {
+    .title {
+        grid-column: 1 / 8;
+    }
+    .year {
+        grid-column: 8 / 9;
+    }
+    .pub-themes {
+        grid-column: 9 / 10;
+        display: flex;
+        margin-top: 4px;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+    .authors {
+        grid-column: 10 / 15;
+        align-self: start;
+        .link__indicator {
+            vertical-align: text-top;
+        }
+    }
+}
+
+// In-text citation "(Author et al., Year)" rendered after the title in the
+// markup. Hidden on desktop (the table columns carry author/year there); shown
+// only on small screens.
+.publications-overview .pub-citation {
+    display: none;
+    opacity: 0.55;
+}
+
+// On phone & tablet the 4-column subgrid row is too cramped. Drop the table
+// columns and read the entry as a citation: "Title (Author et al., Year)".
+// Placed after the column defs above so it wins by source order.
+// NB: use a max-only map — $mobile-only derives min from $xs which has no `min`
+// key, producing an invalid "(min-width: )" query that browsers drop.
+@include breakpoint((max: map-get($md, min) - 1)) {
+    .publications-overview .publication {
+        display: block;
+        padding-bottom: 8px;
+
+        .title {
+            grid-column: auto;
+        }
+
+        // The citation replaces the separate author + year columns.
+        .pub-citation {
+            display: inline;
+        }
+        .year,
+        .authors {
+            display: none;
+        }
+
+        // Keep the theme circles as a small row beneath the title.
+        .pub-themes {
+            grid-column: auto;
+            margin-top: 6px;
+        }
+    }
+}
+
+// ── Projects: position badge relative to .project ────────────────────────────
+
+.project {
+    position: relative;
+}
+
+// ── Themes list: transparent button background ────────────────────────────────
+
+.theme-card .post-link .post-link__left {
+    background-color: transparent;
+}
+
+// ── theme-link: pill with gradient circle cap on the right ───────────────────
+//
+// Structure: <a class="post-link theme-link">
+//              <span class="post-link__left">Title</span>
+//              <span class="post-link__indicator">↗︎</span>
+//            </a>
+// The ::after pseudo-element is the gradient circle, clipped by the pill's
+// overflow: hidden + border-radius, showing a curved D-shape on the right.
+
+.post-link.theme-link {
+    border-radius: 1.5em;
+    overflow: hidden;
+    padding-left: 0.5rem; // restore default left padding (circle is now on right)
+    padding-right: 0; // circle fills right edge;
+
+    &::before {
+        display: none; // remove old left circle
+    }
+    .post-link__indicator {
+        position: relative; // positioning context for ::after
+        width: 30px; // match circle diameter for proper layout
+        align-self: stretch; // fill pill height
+        border-left: none;
+        display: flex;
+        align-items: center; // center arrow vertically
+        justify-content: center; // center arrow horizontally
+        transform: translate(1px, -1px);
+        font-size: 20px;
+        z-index: 2; // stacking context so ::after z-index: -1 works
+
+        &::after {
+            content: "";
+            position: absolute; // take out of flow, sit behind arrow text
+            top: 50%;
+            left: 50%;
+            transform: translate(
+                calc(-50% - 1px),
+                calc(-50% + 1px)
+            ); // center circle on indicator's midpoint
+            height: 30px;
+            width: 30px;
+            z-index: -1;
+            border-radius: 50%;
+            background: linear-gradient(
+                135deg,
+                var(--dot-from, #888),
+                var(--dot-to, #888)
+            );
+        }
+    }
+
+    &:hover {
+        .post-link__indicator {
+            background-color: #fff !important;
+            &::after {
+                background: #000;
+            }
+        }
+    }
+
+    .post-link__left {
+        background-color: transparent;
+    }
+}
+
+// ── publication-link: pill with inline citation, no arrow ─────────────────────
+//
+// Structure: <a class="post-link publication-link">
+//              <span class="post-link__left">Title</span>
+//              <span class="post-link__citation">Author et al., Year</span>
+//            </a>
+
+.post-link.publication-link {
+    border-radius: 1.5em;
+    overflow: hidden;
+    // inherits display: inline-flex from .post-link base — do NOT override to flex/block
+    align-items: center; // align title and citation text at the same vertical center
+
+    .post-link__indicator {
+        display: none; // guard: shortcode doesn't emit one
+    }
+
+    .post-link__left {
+        font-family: $font-family-serif;
+        font-style: italic;
+        padding-right: 0.6rem;
+        border-right: 1px solid;
+        @include themed() {
+            border-color: t($border);
+        }
+    }
+
+    .post-link__citation {
+        display: flex;
+        align-items: center; // center text vertically within stretched area
+        align-self: stretch; // fill full pill height so hover covers the whole right side
+        font-family: $font-family-sans;
+        font-style: normal;
+        font-size: 0.8em;
+        opacity: 0.65;
+        padding: 0 0.6rem;
+        white-space: nowrap;
+        background-color: rgba(128, 128, 128, 0.1);
+    }
+
+    &:hover {
+        .post-link__citation {
+            opacity: 1;
+            @include themed() {
+                background-color: t($hover);
+                color: t($hover-text);
+            }
+        }
+    }
+}
+
+// ── Inline pills: keep them tidy on phones ───────────────────────────────────
+// Long (often Dutch) titles otherwise either run off the right edge or wrap
+// across several lines. Cap the pill to the container width and keep the title
+// on a single line, truncating with an ellipsis. Covers every inline link pill
+// (plain .post-link project refs, .publication-link, .theme-link). The
+// .related-post cards override .post-link__left themselves, so they're unaffected.
+@include breakpoint($xs) {
+    .post-link {
+        max-width: 100%;
+        vertical-align: bottom; // sit on the text baseline rather than overhang
+
+        .post-link__left {
+            display: block; // so text-overflow applies to the title text
+            min-width: 0;
+            flex: 0 1 auto; // allow the title to shrink within the capped pill
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            // The inline thumbnail (project links) bloats the pill — drop it here.
+            img {
+                display: none;
+            }
+        }
+    }
+}
+
+// ── theme-single: intro vs body paragraph distinction ────────────────────────
+
+.theme-single p:not(.theme-description) {
+    font-size: $body-small;
+    grid-column: #{$start-main + 1} / #{$num-columns + 1};
+    text-align: left;
+    margin: 5px 0;
+}

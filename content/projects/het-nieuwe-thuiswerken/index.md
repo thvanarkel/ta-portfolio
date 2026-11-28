@@ -2,10 +2,13 @@
 title: "Het nieuwe thuiswerken"
 date: "01 jul 2018"
 draft: false
-weight: 100
+weight: 70
 categories:
   - "future vision"
   - "social design"
+themes:
+  - "caring organisations and services"
+  - "public design practices"
 timespan: "2018"
 
 featured_image: "cover.jpg"
