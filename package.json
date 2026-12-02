@@ -43,7 +43,6 @@
   },
   "dependencies": {
     "@barba/core": "^2.9.7",
-    "@toplast/lastfm": "^0.1.5",
     "animejs": "^3.2.1",
     "core-js": "^3.21.1",
     "interactjs": "^1.10.11",

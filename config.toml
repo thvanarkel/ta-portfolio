@@ -32,3 +32,7 @@ sectionPagesMenu = "main"
     name = "publications"
     url = "/publications"
     weight = 30
+
+[params]
+  # ListenBrainz user whose plays fill the "last played" pills on the home page.
+  listenbrainzUser = "thvanarkel"

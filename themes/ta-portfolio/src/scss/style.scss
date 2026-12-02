@@ -316,6 +316,12 @@ main {
 
 .last-played {
     font-size: 1rem;
+    &[hidden] {
+        display: none;
+    }
+    img:not([src]) {
+        display: none;
+    }
     @include themed() {
         color: t($text);
         border-color: t($border);
